@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-tap:
+    runs-on: macos-26
+
+    steps:
+      - name: Set up Homebrew
+        id: homebrew
+        uses: Homebrew/actions/setup-homebrew@2026.11.30.1
+        with:
+          stable: true
+
+      - name: Check tap style and syntax
+        env:
+          TAP_NAME: ${{ steps.homebrew.outputs.tap-name }}
+        run: |
+          brew style "$TAP_NAME"
+          brew readall --aliases "$TAP_NAME"
+
+  greenlight:
+    if: always()
+    needs: [check-tap]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require all checks to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: jq --exit-status 'length > 0 and all(.[]; .result == "success")' <<< "$JOB_RESULTS"
