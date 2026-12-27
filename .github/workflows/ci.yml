@@ -16,7 +16,7 @@ jobs:
     steps:
       - name: Set up Homebrew
         id: homebrew
-        uses: Homebrew/actions/setup-homebrew@2026.12.14.1
+        uses: Homebrew/actions/setup-homebrew@2026.12.16.1
         with:
           stable: true
 
