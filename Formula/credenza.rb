@@ -8,6 +8,9 @@ class Credenza < Formula
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
+  # Rewriting the install name of libmanagement_ext.dylib invalidates Oracle's signature.
+  preserve_rpath
+
   def install
     libexec.install "credenza", "libmanagement_ext.dylib"
     bin.install_symlink libexec/"credenza"
